@@ -1,12 +1,12 @@
-name: prueba-php1
+name: prueba-php
 services:
   app:
     build: ./app
     ports:
       - "8080:3000"
-    environments:
+    environment:
       DB_HOST: db
-      DB_user: app
+      DB_USER: app
       DB_PASSWORD: app123
       DB_NAME: empresa_cloud
     depends_on:
