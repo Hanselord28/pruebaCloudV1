@@ -1,0 +1,38 @@
+name: prueba-php
+services:
+  app:
+    build: ./app
+    ports:
+      - "8080:3000"
+    environments:
+      DB_HOST: db
+      DB_user: app
+      DB_PASSWORD: app123
+      DB_NAME: empresa_cloud
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-o", "/dev/null", "http://127.0.0.1.3000/"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+  db:
+    image: mariadb:11.4
+    environment:
+    MARIADB_ROOT_PASSWORD: root
+    MARIADB_DATABASE: empresa_cloud
+    MARIADB_USER: app
+    MARIADB_PASSWORD: app123
+  volumes:
+    - datos-db:/var/lib/mysql
+    - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+  healthcheck:
+    test: ["CMD", "healthcheck.sh", "--connect"]
+    interval: 5s
+    timeout: 3s
+    retries: 10
+    start_period: 20s
+volumes:
+  datos-db:
